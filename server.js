@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import express from "express";
+import cors from "cors";
 
 // Importing Routes
 import userRoutes from "./routes/user.routes.js";
@@ -14,6 +15,11 @@ const PORT = process.env.PORT || 50000;
 // Middlewares
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: true }));
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Allow only this origin to access the server
+  })
+);
 
 // Routes
 app.use("/api/users", userRoutes);
