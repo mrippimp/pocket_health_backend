@@ -17,7 +17,7 @@ app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
-    origin: "http://localhost:3000", // Allow only this origin to access the server
+    origin: /https?:\/\/([a-z0-9-]+\.)*localhost:3000$/, // Allow only this origin to access the server
   })
 );
 

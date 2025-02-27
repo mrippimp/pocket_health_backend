@@ -1,13 +1,14 @@
-import userModel from "../models/user.model.js";
+import User from "../models/user.model.js";
 
 export const isKYCVerified = async (req, res) => {
   try {
     const { emailAddress } = req.body;
 
-    const user = await userModel.findOne({ email: emailAddress });
-    if (!user) return res.status(404).json({ error: "User not found!" });
+    const user = await User.findOne({ email: emailAddress });
 
-    return res.status(200).json(user);
+    if (!user) return res.status(200).json({ exists: false });
+
+    return res.status(200).json({ user, exists: true });
   } catch (error) {
     console.error("Error in isKYCVerified", error.message);
 
