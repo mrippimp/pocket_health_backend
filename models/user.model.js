@@ -2,13 +2,6 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      trim: true,
-      lowercase: true,
-    },
     firstName: {
       type: String,
       required: true,
@@ -20,9 +13,53 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    birthDate: {
+    dateOfBirth: {
       type: Date,
       required: true,
+    },
+    gender: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
+    presentAddress: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Address",
+    },
+    permanentAddress: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Address",
+    },
+    contactNumber: {
+      type: String,
+      required: true,
+    },
+    occupation: {
+      type: String,
+    },
+    title: {
+      type: String,
+    },
+    employer: {
+      type: String,
+    },
+    employerAddress: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "EmployerAddress",
+    },
+    dependentBeneficiary1: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "DependentBeneficiary",
+    },
+    dependentBeneficiary2: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "DependentBeneficiary",
     },
   },
   {
