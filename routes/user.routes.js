@@ -1,10 +1,13 @@
 import express from "express";
 import { isKYCVerified, createUser } from "../controllers/user.controller.js";
-import { protectedRoute } from "../middlewares/protectedRoute.js";
+import { requireAuth } from "@clerk/express";
+import extractBearerToken from "../middlewares/extractBearerToken.js";
 
 const router = express.Router();
 
-router.post("/isKYCVerified", protectedRoute, isKYCVerified);
-router.post("/create", protectedRoute, createUser);
+router.use(extractBearerToken);
+
+router.post("/isKYCVerified", requireAuth(), isKYCVerified);
+router.post("/create", requireAuth(), createUser);
 
 export default router;
