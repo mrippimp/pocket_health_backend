@@ -14,10 +14,10 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 const corsOptions = {
-  origin:
-    process.env.NODE_ENV === "development"
-      ? /https?:\/\/([a-z0-9-]+\.)*localhost:3000$/
-      : new RegExp(`https?:\/\/([a-z0-9-]+\.)*${process.env.LIVE_URL}$/`),
+  origin: [
+    /https?:\/\/([a-z0-9-]+\.)*localhost:3000$/,
+    "https://buenavista.pocketlabs.ph/",
+  ],
 };
 
 // Middlewares
