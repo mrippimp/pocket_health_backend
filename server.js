@@ -17,15 +17,15 @@ const PORT = process.env.PORT || 5000;
 // List of allowed origins
 const allowedOrigins = [
   /https?:\/\/([a-z0-9-]+\.)*localhost:3000$/,
-  'https://pocketlabs.ph',
-  'https://buenavista.pocketlabs.ph'
+  "https://pocketlabs.ph",
+  "https://buenavista.pocketlabs.ph",
 ];
 
 // CORS configuration
 const corsOptions = {
   origin: allowedOrigins,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true, // Enable credentials if needed
 };
 
