@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 
 // Importing Routes
 import userRoutes from "./routes/user.routes.js";
+import domainRoutes from "./routes/domain.routes.js";
 
 // Config
 import { connectDB } from "./config/mongoDB.js";
@@ -39,6 +40,7 @@ app.use(cors(corsOptions));
 
 // Routes
 app.use("/api/user", userRoutes);
+app.use("/api/domain", domainRoutes);
 
 app.listen(PORT, () => {
   connectDB();
