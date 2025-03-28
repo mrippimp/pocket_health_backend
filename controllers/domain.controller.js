@@ -4,9 +4,6 @@ export const getDomains = async (req, res) => {
   try {
     const domains = await Domain.find();
 
-    if (!domains.length)
-      return res.status(200).json({ message: "No Domains Found!" });
-
     res.status(200).json({ domains });
   } catch (error) {
     console.error("Error in Getting Domains:", error.message);
