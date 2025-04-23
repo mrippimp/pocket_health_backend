@@ -21,6 +21,7 @@ const allowedOrigins = [
   "https://pocketlabs.ph",
   "https://buenavista.pocketlabs.ph",
   "https://guinayangan.pocketlabs.ph",
+  "https://dpwhcoop.pocketlabs.ph",
 ];
 
 // CORS configuration
