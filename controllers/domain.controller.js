@@ -12,7 +12,20 @@ export const getDomains = async (req, res) => {
   }
 };
 
-export const getDomain = (req, res) => {};
+export const getDomain = async (req, res) => {
+  try {
+    const { domainId } = req.params;
+
+    const domain = await Domain.findById(domainId);
+    if (!domain) return res.status(404).json({ error: "Domain not found!" });
+
+    res.status(200).json({ domain });
+  } catch (error) {
+    console.error("Error in Getting Domain:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
 
 export const createDomain = async (req, res) => {
   try {
