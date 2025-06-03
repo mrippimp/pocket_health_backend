@@ -78,7 +78,7 @@ export const updateDomain = async (req, res) => {
     if (isDomainExists)
       return res.status(400).json({ error: "Domain already exists!" });
 
-    const updatedDomain = await Domain.findByIdAndUpdate(
+    const newDomain = await Domain.findByIdAndUpdate(
       domainId,
       {
         name: domainName,
@@ -86,10 +86,9 @@ export const updateDomain = async (req, res) => {
       { new: true }
     );
 
-    if (!updatedDomain)
-      return res.status(404).json({ error: "Domain not found!" });
+    if (!newDomain) return res.status(404).json({ error: "Domain not found!" });
 
-    res.status(200).json(updatedDomain);
+    res.status(200).json(newDomain);
   } catch (error) {
     console.error("Error in Updating Domain:", error.message);
 
