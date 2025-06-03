@@ -21,7 +21,7 @@ export const getDomain = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(domainId))
       return res
         .status(401)
-        .json({ error: "Invalid Post ID, post not found!" });
+        .json({ error: "Invalid Domain ID, post not found!" });
 
     const domain = await Domain.findById(domainId);
     if (!domain) return res.status(404).json({ error: "Domain not found!" });
