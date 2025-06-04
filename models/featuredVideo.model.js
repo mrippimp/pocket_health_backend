@@ -6,6 +6,7 @@ const featuredVideoSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Domain",
       required: true,
+      unique: true,
     },
     link: {
       type: String,
