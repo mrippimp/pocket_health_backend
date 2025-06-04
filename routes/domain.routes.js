@@ -10,10 +10,10 @@ import {
 
 const router = express.Router();
 
-router.get("/", getDomains);
-router.get("/:domainId", getDomain);
-router.post("/create", createDomain);
-router.delete("/:domainId", deleteDomain);
-router.put("/:domainId", updateDomain);
+router.get("/", requireAuth(), getDomains);
+router.get("/:domainId", requireAuth(), getDomain);
+router.post("/create", requireAuth(), createDomain);
+router.delete("/:domainId", requireAuth(), deleteDomain);
+router.put("/:domainId", requireAuth(), updateDomain);
 
 export default router;
