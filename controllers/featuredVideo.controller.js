@@ -3,7 +3,10 @@ import FeaturedVideo from "../models/featuredVideo.model.js";
 
 export const getFeaturedVideos = async (req, res) => {
   try {
-    const featuredVideos = await FeaturedVideo.find();
+    const featuredVideos = await FeaturedVideo.find().populate(
+      "domain",
+      "name"
+    );
 
     res.status(200).json({ featuredVideos });
   } catch (error) {
@@ -23,7 +26,9 @@ export const getFeaturedVideo = async (req, res) => {
         .status(401)
         .json({ error: "Invalid Featured Video ID format!" });
 
-    const featuredVideo = await FeaturedVideo.findById(featuredVideoId);
+    const featuredVideo = await FeaturedVideo.findById(
+      featuredVideoId
+    ).populate("domain", "name");
     if (!featuredVideo)
       return res.status(404).json({ error: "Featured Video not found!" });
 
@@ -94,7 +99,7 @@ export const updateFeaturedVideo = async (req, res) => {
         link,
       },
       { new: true }
-    );
+    ).populate("domain", "name");
 
     if (!newFeaturedVideo)
       return res.status(404).json({ error: "Featured Video not found!" });
