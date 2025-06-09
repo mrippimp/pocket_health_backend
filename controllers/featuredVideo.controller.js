@@ -45,7 +45,9 @@ export const createFeaturedVideo = async (req, res) => {
     const { domain, link } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(domain))
-      return res.status(401).json({ error: "Invalid Domain ID format!" });
+      return res
+        .status(401)
+        .json({ error: "Invalid Featured Video Domain ID format!" });
 
     if (!domain || !link)
       return res
@@ -78,7 +80,9 @@ export const updateFeaturedVideo = async (req, res) => {
       !mongoose.Types.ObjectId.isValid(domain) ||
       !mongoose.Types.ObjectId.isValid(featuredVideoId)
     )
-      return res.status(401).json({ error: "Invalid ID format!" });
+      return res
+        .status(401)
+        .json({ error: "Invalid Featured Video ID format!" });
 
     if (!domain || !link)
       return res
@@ -118,7 +122,9 @@ export const deleteFeaturedVideo = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(featuredVideoId))
-      return res.status(401).json({ error: "Invalid ID format!" });
+      return res
+        .status(401)
+        .json({ error: "Invalid Featured Video ID format!" });
 
     const featuredVideo = await FeaturedVideo.findByIdAndDelete(
       featuredVideoId
