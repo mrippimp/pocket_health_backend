@@ -10,10 +10,10 @@ import {
 
 const router = express.Router();
 
-router.get("/", getFeaturedVideos);
-router.get("/:featuredVideoId", getFeaturedVideo);
-router.post("/create", createFeaturedVideo);
-router.delete("/:featuredVideoId", deleteFeaturedVideo);
-router.put("/:featuredVideoId", updateFeaturedVideo);
+router.get("/", requireAuth(), getFeaturedVideos);
+router.get("/:featuredVideoId", requireAuth(), getFeaturedVideo);
+router.post("/create", requireAuth(), createFeaturedVideo);
+router.delete("/:featuredVideoId", requireAuth(), deleteFeaturedVideo);
+router.put("/:featuredVideoId", requireAuth(), updateFeaturedVideo);
 
 export default router;
