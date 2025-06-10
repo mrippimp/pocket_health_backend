@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import userRoutes from "./routes/user.routes.js";
 import domainRoutes from "./routes/domain.routes.js";
 import featuredVideoRoutes from "./routes/featuredVideo.routes.js";
+import employerRoutes from "./routes/employer.routes.js";
 
 // Config
 import { connectDB } from "./config/mongoDB.js";
@@ -44,6 +45,7 @@ app.use(cors(corsOptions));
 app.use("/api/user", userRoutes);
 app.use("/api/domain", domainRoutes);
 app.use("/api/featured-video", featuredVideoRoutes);
+app.use("/api/employer", employerRoutes);
 
 app.listen(PORT, () => {
   connectDB();
