@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { mongo } from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema(
     presentAddress: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Address",
+      required: true,
     },
     permanentAddress: {
       type: mongoose.Schema.Types.ObjectId,
@@ -60,6 +61,10 @@ const userSchema = new mongoose.Schema(
     dependentBeneficiary2: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "DependentBeneficiary",
+    },
+    eSignature: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ESignature",
     },
   },
   {

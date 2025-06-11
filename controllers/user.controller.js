@@ -1,7 +1,13 @@
+import fs from "fs";
+import path from "path";
+import util from "util";
 import User from "../models/user.model.js";
 import Address from "../models/address.model.js";
 import EmployerAddress from "../models/employerAddress.model.js";
 import DependentBeneficiary from "../models/dependentBeneficiary.model.js";
+import ESignature from "../models/eSignature.model.js";
+
+const rename = util.promisify(fs.rename);
 
 export const isKYCVerified = async (req, res) => {
   try {
@@ -39,8 +45,7 @@ export const createUser = async (req, res) => {
       dependentBeneficiary1,
       dependentBeneficiary2,
     } = req.body;
-
-    let newPresentAddressData, newPermanentAddressData;
+    const tempESignaturePath = req.file.path;
 
     if (
       !firstName ||
@@ -48,7 +53,9 @@ export const createUser = async (req, res) => {
       !dateOfBirth ||
       !gender ||
       !email ||
-      !contactNumber
+      !presentAddress ||
+      !contactNumber ||
+      !tempESignaturePath
     ) {
       return res
         .status(401)
@@ -59,6 +66,7 @@ export const createUser = async (req, res) => {
     if (isEmailExists)
       return res.status(401).json({ error: "Email already exists!" });
 
+    let newPresentAddressData, newPermanentAddressData;
     if (!sameAddress) {
       const newPresentAddress = new Address(presentAddress);
       const newPermanentAddress = new Address(permanentAddress);
@@ -138,10 +146,101 @@ export const createUser = async (req, res) => {
 
     await newUser.save();
 
+    const userId = newUser._id.toString();
+    const newFileName = `${userId}.png`;
+    const newPath = path.join("uploads/e-signatures", newFileName);
+
+    await rename(tempESignaturePath, newPath);
+
+    // Save ESignature reference
+    const newESignaturePathData = await new ESignature({
+      eSignaturePath: newPath.replace(/\\/g, "/"),
+    }).save();
+
+    // Update user with eSignature
+    newUser.eSignature = newESignaturePathData._id;
+
+    await newUser.save();
+
     res.status(200).json({ message: "User Created Successfully!" });
   } catch (error) {
     console.error("Error in Creating User:", error.message);
 
     res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
+export const uploadESignature = async (req, res) => {
+  try {
+    // Check if file exists
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        error: "E-signature file is required",
+      });
+    }
+
+    // Create a new e-signature document
+    const newSignature = new ESignature({
+      signatureImage: req.file.path.replace(/\\/g, "/"),
+    });
+
+    // Save the signature
+    const savedSignature = await newSignature.save();
+
+    // Generate URL for the saved signature
+    const signatureUrl = `${req.protocol}://${req.get("host")}/${
+      savedSignature.signatureImage
+    }`;
+
+    res.status(201).json({
+      message: "E-signature uploaded successfully",
+      data: {
+        _id: savedSignature._id,
+        signatureUrl: signatureUrl,
+        createdAt: savedSignature.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error("Error uploading e-signature:", error);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
+// Get an e-signature by ID
+export const getESignature = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const signature = await ESignature.findById(id);
+
+    if (!signature) {
+      return res.status(404).json({
+        success: false,
+        error: "E-signature not found",
+      });
+    }
+
+    // Generate URL for the signature
+    const signatureUrl = `${req.protocol}://${req.get("host")}/${
+      signature.signatureImage
+    }`;
+
+    res.status(200).json({
+      success: true,
+      data: {
+        _id: signature._id,
+        signatureUrl: signatureUrl,
+        createdAt: signature.createdAt,
+        updatedAt: signature.updatedAt,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching e-signature:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message || "Server Error",
+    });
   }
 };
