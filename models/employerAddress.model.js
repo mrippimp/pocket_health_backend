@@ -11,7 +11,7 @@ const employerAddressSchema = new mongoose.Schema(
     barangay: {
       type: String,
     },
-    cityorTown: {
+    cityOrTown: {
       type: String,
     },
     province: {

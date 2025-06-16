@@ -34,7 +34,6 @@ export const createUser = async (req, res) => {
       dateOfBirth,
       gender,
       email,
-      sameAddress,
       presentAddress,
       permanentAddress,
       contactNumber,
@@ -46,6 +45,7 @@ export const createUser = async (req, res) => {
       dependentBeneficiary2,
     } = req.body;
     const tempESignaturePath = req.file.path;
+    const sameAddress = req.body.sameAddress === "true" ? true : false;
 
     if (
       !firstName ||
@@ -77,6 +77,7 @@ export const createUser = async (req, res) => {
       const newPresentAddress = new Address(presentAddress);
 
       newPresentAddressData = await newPresentAddress.save();
+      newPermanentAddressData = newPresentAddressData;
     }
 
     let newEmployerAddressData = null;
@@ -126,9 +127,7 @@ export const createUser = async (req, res) => {
       gender,
       email,
       presentAddress: newPresentAddressData._id,
-      permanentAddress: sameAddress
-        ? newPresentAddressData._id
-        : newPermanentAddressData._id,
+      permanentAddress: newPermanentAddressData._id,
       contactNumber,
       occupation,
       title,
@@ -159,8 +158,6 @@ export const createUser = async (req, res) => {
 
     // Update user with eSignature
     newUser.eSignature = newESignaturePathData._id;
-
-    await newUser.save();
 
     res.status(200).json({ message: "User Created Successfully!" });
   } catch (error) {
