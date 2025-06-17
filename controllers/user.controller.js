@@ -6,6 +6,7 @@ import Address from "../models/address.model.js";
 import EmployerAddress from "../models/employerAddress.model.js";
 import DependentBeneficiary from "../models/dependentBeneficiary.model.js";
 import ESignature from "../models/eSignature.model.js";
+import mongoose from "mongoose";
 
 const rename = util.promisify(fs.rename);
 
@@ -46,6 +47,11 @@ export const createUser = async (req, res) => {
     } = req.body;
     const tempESignaturePath = req.file.path;
     const sameAddress = req.body.sameAddress === "true" ? true : false;
+
+    if (!mongoose.Types.ObjectId.isValid(employer))
+      return res
+        .status(401)
+        .json({ error: "Invalid Featured Video Domain ID format!" });
 
     if (
       !firstName ||

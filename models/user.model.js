@@ -48,7 +48,8 @@ const userSchema = new mongoose.Schema(
       type: String,
     },
     employer: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Employer",
       required: true,
     },
     employerAddress: {
