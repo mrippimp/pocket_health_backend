@@ -55,6 +55,7 @@ export const createUser = async (req, res) => {
       !email ||
       !presentAddress ||
       !contactNumber ||
+      !employer ||
       !tempESignaturePath
     ) {
       return res
