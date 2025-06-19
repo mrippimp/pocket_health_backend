@@ -80,9 +80,7 @@ export const updateFeaturedVideo = async (req, res) => {
       !mongoose.Types.ObjectId.isValid(domain) ||
       !mongoose.Types.ObjectId.isValid(featuredVideoId)
     )
-      return res
-        .status(401)
-        .json({ error: "Invalid Featured Video ID format!" });
+      return res.status(401).json({ error: "Invalid ID format!" });
 
     if (!domain || !link)
       return res
