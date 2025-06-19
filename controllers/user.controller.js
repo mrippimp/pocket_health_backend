@@ -26,6 +26,51 @@ export const isKYCVerified = async (req, res) => {
   }
 };
 
+export const getUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .populate("presentAddress")
+      .populate("permanentAddress")
+      .populate("employer")
+      .populate("employerAddress")
+      .populate("dependentBeneficiary1")
+      .populate("dependentBeneficiary2")
+      .populate("eSignature");
+
+    res.status(200).json({ users });
+  } catch (error) {
+    console.error("Error in Getting Users:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
+export const getUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // If the id is not moongoose object ID format
+    if (!mongoose.Types.ObjectId.isValid(userId))
+      return res.status(401).json({ error: "Invalid User ID format!" });
+
+    const user = await User.findById(userId)
+      .populate("presentAddress")
+      .populate("permanentAddress")
+      .populate("employer")
+      .populate("employerAddress")
+      .populate("dependentBeneficiary1")
+      .populate("dependentBeneficiary2")
+      .populate("eSignature");
+    if (!user) return res.status(404).json({ error: "User not found!" });
+
+    res.status(200).json({ user });
+  } catch (error) {
+    console.error("Error in Getting User:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
 export const createUser = async (req, res) => {
   try {
     const {
@@ -49,9 +94,7 @@ export const createUser = async (req, res) => {
     const sameAddress = req.body.sameAddress === "true" ? true : false;
 
     if (!mongoose.Types.ObjectId.isValid(employer))
-      return res
-        .status(401)
-        .json({ error: "Invalid Featured Video Domain ID format!" });
+      return res.status(401).json({ error: "Invalid ID format!" });
 
     if (
       !firstName ||
@@ -82,9 +125,10 @@ export const createUser = async (req, res) => {
       newPermanentAddressData = await newPermanentAddress.save();
     } else {
       const newPresentAddress = new Address(presentAddress);
+      const newPermanentAddress = new Address(presentAddress);
 
       newPresentAddressData = await newPresentAddress.save();
-      newPermanentAddressData = newPresentAddressData;
+      newPermanentAddressData = await newPermanentAddress.save();
     }
 
     let newEmployerAddressData = null;
@@ -148,6 +192,7 @@ export const createUser = async (req, res) => {
       dependentBeneficiary2: newBeneficiary2Data
         ? newBeneficiary2Data._id
         : null,
+      eSignature: null,
     });
 
     await newUser.save();
@@ -165,10 +210,316 @@ export const createUser = async (req, res) => {
 
     // Update user with eSignature
     newUser.eSignature = newESignaturePathData._id;
+    await newUser.save();
 
     res.status(200).json({ message: "User Created Successfully!" });
   } catch (error) {
     console.error("Error in Creating User:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
+export const updateUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const {
+      firstName,
+      middleName,
+      lastName,
+      dateOfBirth,
+      gender,
+      email,
+      presentAddress,
+      permanentAddress,
+      contactNumber,
+      occupation,
+      title,
+      employer,
+      employerAddress,
+      dependentBeneficiary1,
+      dependentBeneficiary2,
+    } = req.body;
+    const tempESignaturePath = req.file.path;
+    const sameAddress = req.body.sameAddress === "true" ? true : false;
+
+    // If the id is not moongoose object ID format
+    if (
+      !mongoose.Types.ObjectId.isValid(userId) ||
+      !mongoose.Types.ObjectId.isValid(employer)
+    )
+      return res.status(401).json({ error: "Invalid ID format!" });
+
+    if (
+      !firstName ||
+      !lastName ||
+      !dateOfBirth ||
+      !gender ||
+      !email ||
+      !presentAddress ||
+      !contactNumber ||
+      !employer ||
+      !tempESignaturePath
+    ) {
+      return res
+        .status(401)
+        .json({ error: "Please fill in all required fields!" });
+    }
+
+    const existingUser = await User.findById(userId)
+      .populate("presentAddress")
+      .populate("permanentAddress")
+      .populate("employerAddress")
+      .populate("dependentBeneficiary1")
+      .populate("dependentBeneficiary2")
+      .populate("eSignature");
+    if (!existingUser)
+      return res.status(404).json({ error: "User not found!" });
+
+    const isEmailExists = await User.findOne({ email, _id: { $ne: userId } });
+
+    if (isEmailExists)
+      return res.status(401).json({ error: "Email already exists!" });
+
+    //Update Addresses
+    let newPresentAddressData, newPermanentAddressData;
+    if (!sameAddress) {
+      // Update present address
+      if (existingUser.presentAddress) {
+        newPresentAddressData = await Address.findByIdAndUpdate(
+          existingUser.presentAddress._id,
+          presentAddress,
+          { new: true }
+        );
+      } else {
+        const newPresentAddress = new Address(presentAddress);
+        newPresentAddressData = await newPresentAddress.save();
+      }
+
+      // Update permanent address
+      if (existingUser.permanentAddress) {
+        newPermanentAddressData = await Address.findByIdAndUpdate(
+          existingUser.permanentAddress._id,
+          permanentAddress,
+          { new: true }
+        );
+      } else {
+        const newPermanentAddress = new Address(permanentAddress);
+        newPermanentAddressData = await newPermanentAddress.save();
+      }
+    } else {
+      // Same address for both
+
+      // Update present address
+      if (existingUser.presentAddress) {
+        newPresentAddressData = await Address.findByIdAndUpdate(
+          existingUser.presentAddress._id,
+          presentAddress,
+          { new: true }
+        );
+      } else {
+        const newPresentAddress = new Address(presentAddress);
+        newPresentAddressData = await newPresentAddress.save();
+      }
+
+      // Update permanent address
+      if (existingUser.permanentAddress) {
+        newPermanentAddressData = await Address.findByIdAndUpdate(
+          existingUser.permanentAddress._id,
+          permanentAddress,
+          { new: true }
+        );
+      } else {
+        const newPermanentAddress = new Address(permanentAddress);
+        newPermanentAddressData = await newPermanentAddress.save();
+      }
+    }
+
+    // Update employer address
+    let newEmployerAddressData = null;
+    if (
+      employerAddress.unitOrBldg ||
+      employerAddress.street ||
+      employerAddress.barangay ||
+      employerAddress.cityOrTown ||
+      employerAddress.province ||
+      employerAddress.zipCode ||
+      employerAddress.country
+    ) {
+      if (existingUser.employerAddress) {
+        newEmployerAddressData = await EmployerAddress.findByIdAndUpdate(
+          existingUser.employerAddress._id,
+          employerAddress,
+          { new: true }
+        );
+      } else {
+        const newEmployerAddress = new EmployerAddress(employerAddress);
+        newEmployerAddressData = await newEmployerAddress.save();
+      }
+    }
+
+    // Update beneficiaries
+    let newBeneficiary1Data = null,
+      newBeneficiary2Data = null;
+    if (
+      dependentBeneficiary1.fullName ||
+      dependentBeneficiary1.dateOfBirth ||
+      dependentBeneficiary1.relationship ||
+      dependentBeneficiary1.designation
+    ) {
+      if (existingUser.dependentBeneficiary1) {
+        newBeneficiary1Data = await DependentBeneficiary.findByIdAndUpdate(
+          existingUser.dependentBeneficiary1._id,
+          dependentBeneficiary1,
+          { new: true }
+        );
+      } else {
+        const newBeneficiary1 = new DependentBeneficiary(dependentBeneficiary1);
+        newBeneficiary1Data = await newBeneficiary1.save();
+      }
+    }
+
+    if (
+      dependentBeneficiary2.fullName ||
+      dependentBeneficiary2.dateOfBirth ||
+      dependentBeneficiary2.relationship ||
+      dependentBeneficiary2.designation
+    ) {
+      if (existingUser.dependentBeneficiary2) {
+        newBeneficiary2Data = await DependentBeneficiary.findByIdAndUpdate(
+          existingUser.dependentBeneficiary2._id,
+          dependentBeneficiary2,
+          { new: true }
+        );
+      } else {
+        const newBeneficiary2 = new DependentBeneficiary(dependentBeneficiary2);
+        newBeneficiary2Data = await newBeneficiary2.save();
+      }
+    }
+
+    // Handle e-signature update
+    const newFileName = `${userId}.png`;
+    const newPath = path.join("uploads/e-signatures", newFileName);
+
+    // Move new signature file (this will overwrite the existing file)
+    await rename(tempESignaturePath, newPath);
+
+    // Create eSignature record only if it doesn't exist
+    let newESignatureData;
+    if (existingUser.eSignature) {
+      // eSignature record exists, no need to update the path since it's the same
+      newESignatureData = existingUser.eSignature;
+    } else {
+      // Create new eSignature record
+      newESignatureData = await new ESignature({
+        eSignaturePath: newPath.replace(/\\/g, "/"),
+      }).save();
+    }
+
+    // Update user
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        firstName,
+        middleName,
+        lastName,
+        dateOfBirth,
+        gender,
+        email,
+        presentAddress: newPresentAddressData._id,
+        permanentAddress: newPermanentAddressData._id,
+        contactNumber,
+        occupation,
+        title,
+        employer,
+        employerAddress: newEmployerAddressData
+          ? newEmployerAddressData._id
+          : null,
+        dependentBeneficiary1: newBeneficiary1Data
+          ? newBeneficiary1Data._id
+          : null,
+        dependentBeneficiary2: newBeneficiary2Data
+          ? newBeneficiary2Data._id
+          : null,
+        eSignature: newESignatureData._id,
+      },
+      { new: true }
+    );
+
+    res.status(200).json(updatedUser);
+  } catch (error) {
+    console.error("Error in Updating User:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
+export const deleteUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // If the id is not moongoose object ID format
+    if (!mongoose.Types.ObjectId.isValid(userId))
+      return res.status(401).json({ error: "Invalid User ID format!" });
+
+    const user = await User.findById(userId)
+      .populate("presentAddress")
+      .populate("permanentAddress")
+      .populate("employer")
+      .populate("employerAddress")
+      .populate("dependentBeneficiary1")
+      .populate("dependentBeneficiary2")
+      .populate("eSignature");
+    if (!user) return res.status(404).json({ error: "User not found!" });
+
+    if (user.eSignature.eSignaturePath) {
+      const filePath = path.resolve(user.eSignature.eSignaturePath);
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    }
+
+    const deletePromises = [];
+
+    if (user.presentAddress) {
+      deletePromises.push(Address.findByIdAndDelete(user.presentAddress._id));
+    }
+
+    if (user.permanentAddress) {
+      deletePromises.push(Address.findByIdAndDelete(user.permanentAddress._id));
+    }
+
+    if (user.employerAddress) {
+      deletePromises.push(
+        EmployerAddress.findByIdAndDelete(user.employerAddress._id)
+      );
+    }
+
+    if (user.dependentBeneficiary1) {
+      deletePromises.push(
+        DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary1._id)
+      );
+    }
+
+    if (user.dependentBeneficiary2) {
+      deletePromises.push(
+        DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary2._id)
+      );
+    }
+
+    if (user.eSignature) {
+      deletePromises.push(ESignature.findByIdAndDelete(user.eSignature._id));
+    }
+
+    // Execute all deletions in parallel
+    await Promise.all(deletePromises);
+
+    // Finally delete the user
+    await User.findByIdAndDelete(userId);
+
+    res.status(200).json({ message: "User Successfully Deleted!" });
+  } catch (error) {
+    console.error("Error in Deleting User:", error.message);
 
     res.status(500).json({ error: "Internal Server Error!" });
   }
