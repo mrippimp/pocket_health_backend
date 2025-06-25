@@ -6,6 +6,7 @@ import Address from "../models/address.model.js";
 import EmployerAddress from "../models/employerAddress.model.js";
 import DependentBeneficiary from "../models/dependentBeneficiary.model.js";
 import ESignature from "../models/eSignature.model.js";
+import Policy from "../models/policy.model.js";
 import mongoose from "mongoose";
 
 const rename = util.promisify(fs.rename);
@@ -35,7 +36,8 @@ export const getUsers = async (req, res) => {
       .populate("employerAddress")
       .populate("dependentBeneficiary1")
       .populate("dependentBeneficiary2")
-      .populate("eSignature");
+      .populate("eSignature")
+      .populate("policy");
 
     res.status(200).json({ users });
   } catch (error) {
@@ -60,7 +62,8 @@ export const getUser = async (req, res) => {
       .populate("employerAddress")
       .populate("dependentBeneficiary1")
       .populate("dependentBeneficiary2")
-      .populate("eSignature");
+      .populate("eSignature")
+      .populate("policy");
     if (!user) return res.status(404).json({ error: "User not found!" });
 
     res.status(200).json({ user });
@@ -239,6 +242,7 @@ export const updateUser = async (req, res) => {
       employerAddress,
       dependentBeneficiary1,
       dependentBeneficiary2,
+      policy,
     } = req.body;
     const sameAddress = req.body.sameAddress === "true" ? true : false;
 
@@ -275,13 +279,12 @@ export const updateUser = async (req, res) => {
       return res.status(404).json({ error: "User not found!" });
 
     const isEmailExists = await User.findOne({ email, _id: { $ne: userId } });
+    if (isEmailExists)
+      return res.status(401).json({ error: "Email already exists!" });
 
     const tempESignaturePath = req.file
       ? req.file.path
       : existingUser.eSignature.eSignaturePath;
-
-    if (isEmailExists)
-      return res.status(401).json({ error: "Email already exists!" });
 
     //Update Addresses
     let newPresentAddressData, newPermanentAddressData;
@@ -418,6 +421,34 @@ export const updateUser = async (req, res) => {
       }).save();
     }
 
+    // Handle policy number update
+    let newPolicyData = null;
+    if (!existingUser.policy) {
+      const newPolicy = new Policy(policy);
+      newPolicyData = await newPolicy.save();
+    } else {
+      newPolicyData = await Policy.findByIdAndUpdate(
+        existingUser.policy._id,
+        {
+          number: policy,
+        },
+        {
+          new: true,
+        }
+      );
+    }
+
+    // If the id is not moongoose object ID format
+    if (!mongoose.Types.ObjectId.isValid(newPolicyData._id))
+      return res.status(401).json({ error: "Invalid ID format!" });
+
+    const isPolicyNumberExists = await User.findOne({
+      policy: newPolicyData._id,
+      _id: { $ne: userId },
+    });
+    if (isPolicyNumberExists)
+      return res.status(401).json({ error: "Policy Number already exists!" });
+
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
       userId,
@@ -444,6 +475,7 @@ export const updateUser = async (req, res) => {
           ? newBeneficiary2Data._id
           : null,
         eSignature: newESignatureData._id,
+        policy: newPolicyData ? newPolicyData._id : existingUser.policy,
       },
       { new: true }
     );

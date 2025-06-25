@@ -15,11 +15,11 @@ const router = express.Router();
 
 // router.use(extractBearerToken);
 
-router.get("/", getUsers);
-router.get("/:userId", getUser);
+router.get("/", requireAuth(), getUsers);
+router.get("/:userId", requireAuth(), getUser);
 router.post("/isKYCVerified", requireAuth(), isKYCVerified);
 router.post("/create", requireAuth(), eSignatureUpload, createUser);
-router.delete("/:userId", deleteUser);
-router.put("/:userId", eSignatureUpload, updateUser);
+router.delete("/:userId", requireAuth(), deleteUser);
+router.put("/:userId", requireAuth(), eSignatureUpload, updateUser);
 
 export default router;
