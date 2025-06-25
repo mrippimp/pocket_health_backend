@@ -240,7 +240,6 @@ export const updateUser = async (req, res) => {
       dependentBeneficiary1,
       dependentBeneficiary2,
     } = req.body;
-    const tempESignaturePath = req.file.path;
     const sameAddress = req.body.sameAddress === "true" ? true : false;
 
     // If the id is not moongoose object ID format
@@ -258,8 +257,7 @@ export const updateUser = async (req, res) => {
       !email ||
       !presentAddress ||
       !contactNumber ||
-      !employer ||
-      !tempESignaturePath
+      !employer
     ) {
       return res
         .status(401)
@@ -277,6 +275,10 @@ export const updateUser = async (req, res) => {
       return res.status(404).json({ error: "User not found!" });
 
     const isEmailExists = await User.findOne({ email, _id: { $ne: userId } });
+
+    const tempESignaturePath = req.file
+      ? req.file.path
+      : existingUser.eSignature.eSignaturePath;
 
     if (isEmailExists)
       return res.status(401).json({ error: "Email already exists!" });

@@ -40,6 +40,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(clerk); // Clerk middleware for authentication
 app.use(cookieParser());
 app.use(cors(corsOptions));
+app.use("/uploads", express.static("uploads"));
 
 // Routes
 app.use("/api/user", userRoutes);
