@@ -15,7 +15,7 @@ export const isKYCVerified = async (req, res) => {
   try {
     const { email } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).populate("policy");
 
     if (!user) return res.status(200).json({ exists: false });
 
