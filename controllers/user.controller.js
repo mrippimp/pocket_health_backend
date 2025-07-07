@@ -115,12 +115,15 @@ export const createUser = async (req, res) => {
       !email ||
       !presentAddress ||
       !contactNumber ||
-      !employer ||
-      !tempESignaturePath
+      !employer
     ) {
       return res
         .status(401)
         .json({ error: "Please fill in all required fields!" });
+    }
+
+    if (!tempESignaturePath) {
+      return res.status(401).json({ error: "E-signature is required!" });
     }
 
     const isEmailExists = await User.findOne({ email });
