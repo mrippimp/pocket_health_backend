@@ -514,7 +514,7 @@ export const deleteUser = async (req, res) => {
       .populate("eSignature");
     if (!user) return res.status(404).json({ error: "User not found!" });
 
-    if (user.eSignature.eSignaturePath) {
+    if (user.eSignature && user.eSignature.eSignaturePath) {
       const filePath = path.resolve(user.eSignature.eSignaturePath);
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
