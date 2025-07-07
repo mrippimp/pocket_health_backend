@@ -101,7 +101,7 @@ export const createUser = async (req, res) => {
       dependentBeneficiary1,
       dependentBeneficiary2,
     } = req.body;
-    const tempESignaturePath = req.file.path || "";
+    const tempESignaturePath = req.file ? req.file.path : null;
     const sameAddress = req.body.sameAddress === "true" ? true : false;
 
     if (!mongoose.Types.ObjectId.isValid(employer))
