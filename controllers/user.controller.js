@@ -91,6 +91,7 @@ export const createUser = async (req, res) => {
       dateOfBirth,
       gender,
       civilStatus,
+      governmentID,
       email,
       presentAddress,
       permanentAddress,
@@ -101,7 +102,6 @@ export const createUser = async (req, res) => {
       employerAddress,
       dependentBeneficiary1,
       dependentBeneficiary2,
-      governmentID,
     } = req.body;
     const tempESignaturePath = req.file ? req.file.path : null;
     const sameAddress = req.body.sameAddress === "true" ? true : false;
@@ -195,6 +195,7 @@ export const createUser = async (req, res) => {
       dateOfBirth,
       gender,
       civilStatus,
+      governmentID,
       email,
       presentAddress: newPresentAddressData._id,
       permanentAddress: newPermanentAddressData._id,
@@ -211,7 +212,6 @@ export const createUser = async (req, res) => {
       dependentBeneficiary2: newBeneficiary2Data
         ? newBeneficiary2Data._id
         : null,
-      governmentID,
       policy: null,
       eSignature: null,
     });
