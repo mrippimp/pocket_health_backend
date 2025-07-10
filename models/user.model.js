@@ -21,6 +21,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    civilStatus: {
+      type: String,
+      required: true,
+      enum: ["single", "married", "widowed", "annulled", "legally-separated"],
+    },
     email: {
       type: String,
       required: true,
@@ -71,6 +76,12 @@ const userSchema = new mongoose.Schema(
     policy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Policy",
+    },
+    governmentID: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
     },
   },
   {
