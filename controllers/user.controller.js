@@ -250,6 +250,8 @@ export const updateUser = async (req, res) => {
       lastName,
       dateOfBirth,
       gender,
+      civilStatus,
+      governmentID,
       email,
       presentAddress,
       permanentAddress,
@@ -279,7 +281,9 @@ export const updateUser = async (req, res) => {
       !email ||
       !presentAddress ||
       !contactNumber ||
-      !employer
+      !employer ||
+      !civilStatus ||
+      !governmentID
     ) {
       return res
         .status(401)
@@ -476,6 +480,8 @@ export const updateUser = async (req, res) => {
         lastName,
         dateOfBirth,
         gender,
+        civilStatus,
+        governmentID,
         email,
         presentAddress: newPresentAddressData._id,
         permanentAddress: newPermanentAddressData._id,
@@ -557,6 +563,10 @@ export const deleteUser = async (req, res) => {
       deletePromises.push(
         DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary2._id)
       );
+    }
+
+    if (user.policy) {
+      deletePromises.push(Policy.findByIdAndDelete(user.policy._id));
     }
 
     if (user.eSignature) {
