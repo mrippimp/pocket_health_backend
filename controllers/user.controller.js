@@ -61,7 +61,7 @@ export const getUser = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(userId))
-      return res.status(401).json({ error: "Invalid User ID format!" });
+      return res.status(400).json({ error: "Invalid User ID format!" });
 
     const user = await User.findById(userId)
       .populate("presentAddress")
@@ -107,7 +107,7 @@ export const createUser = async (req, res) => {
     const sameAddress = req.body.sameAddress === "true" ? true : false;
 
     if (!mongoose.Types.ObjectId.isValid(employer))
-      return res.status(401).json({ error: "Invalid ID format!" });
+      return res.status(400).json({ error: "Invalid ID format!" });
 
     if (
       !firstName ||
@@ -122,17 +122,17 @@ export const createUser = async (req, res) => {
       !governmentID
     ) {
       return res
-        .status(401)
+        .status(400)
         .json({ error: "Please fill in all required fields!" });
     }
 
     if (!tempESignaturePath) {
-      return res.status(401).json({ error: "E-signature is required!" });
+      return res.status(400).json({ error: "E-signature is required!" });
     }
 
     const isEmailExists = await User.findOne({ email });
     if (isEmailExists)
-      return res.status(401).json({ error: "Email already exists!" });
+      return res.status(400).json({ error: "Email already exists!" });
 
     let newPresentAddressData, newPermanentAddressData;
     if (!sameAddress) {
@@ -271,7 +271,7 @@ export const updateUser = async (req, res) => {
       !mongoose.Types.ObjectId.isValid(userId) ||
       !mongoose.Types.ObjectId.isValid(employer)
     )
-      return res.status(401).json({ error: "Invalid ID format!" });
+      return res.status(400).json({ error: "Invalid ID format!" });
 
     if (
       !firstName ||
@@ -286,7 +286,7 @@ export const updateUser = async (req, res) => {
       !governmentID
     ) {
       return res
-        .status(401)
+        .status(400)
         .json({ error: "Please fill in all required fields!" });
     }
 
@@ -302,7 +302,7 @@ export const updateUser = async (req, res) => {
 
     const isEmailExists = await User.findOne({ email, _id: { $ne: userId } });
     if (isEmailExists)
-      return res.status(401).json({ error: "Email already exists!" });
+      return res.status(400).json({ error: "Email already exists!" });
 
     const tempESignaturePath = req.file
       ? req.file.path
@@ -462,14 +462,14 @@ export const updateUser = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(newPolicyData._id))
-      return res.status(401).json({ error: "Invalid ID format!" });
+      return res.status(400).json({ error: "Invalid ID format!" });
 
     const isPolicyNumberExists = await User.findOne({
       policy: newPolicyData._id,
       _id: { $ne: userId },
     });
     if (isPolicyNumberExists)
-      return res.status(401).json({ error: "Policy Number already exists!" });
+      return res.status(400).json({ error: "Policy Number already exists!" });
 
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
@@ -518,7 +518,7 @@ export const deleteUser = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(userId))
-      return res.status(401).json({ error: "Invalid User ID format!" });
+      return res.status(400).json({ error: "Invalid User ID format!" });
 
     const user = await User.findById(userId)
       .populate("presentAddress")

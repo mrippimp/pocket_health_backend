@@ -19,7 +19,7 @@ export const getEmployer = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(employerId))
-      return res.status(401).json({ error: "Invalid Employer ID format!" });
+      return res.status(400).json({ error: "Invalid Employer ID format!" });
 
     const employer = await Employer.findById(employerId);
     if (!employer)
@@ -65,7 +65,7 @@ export const updateEmployer = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(employerId))
-      return res.status(401).json({ error: "Invalid Employer ID format!" });
+      return res.status(400).json({ error: "Invalid Employer ID format!" });
 
     if (!name)
       return res
@@ -104,7 +104,7 @@ export const deleteEmployer = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(employerId))
-      return res.status(401).json({ error: "Invalid Employer ID format!" });
+      return res.status(400).json({ error: "Invalid Employer ID format!" });
 
     const employer = await Employer.findByIdAndDelete(employerId);
     if (!employer)

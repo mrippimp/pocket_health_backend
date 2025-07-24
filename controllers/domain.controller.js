@@ -19,7 +19,7 @@ export const getDomain = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(domainId))
-      return res.status(401).json({ error: "Invalid Domain ID format!" });
+      return res.status(400).json({ error: "Invalid Domain ID format!" });
 
     const domain = await Domain.findById(domainId);
     if (!domain) return res.status(404).json({ error: "Domain not found!" });
@@ -62,7 +62,7 @@ export const updateDomain = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(domainId))
-      return res.status(401).json({ error: "Invalid Domain ID format!" });
+      return res.status(400).json({ error: "Invalid Domain ID format!" });
 
     if (!domainName)
       return res.status(400).json({ error: "Please enter a Domain Name!" });
@@ -98,7 +98,7 @@ export const deleteDomain = async (req, res) => {
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(domainId))
-      return res.status(401).json({ error: "Invalid Domain ID format!" });
+      return res.status(400).json({ error: "Invalid Domain ID format!" });
 
     const domain = await Domain.findByIdAndDelete(domainId);
     if (!domain) return res.status(404).json({ error: "Domain not found!" });
