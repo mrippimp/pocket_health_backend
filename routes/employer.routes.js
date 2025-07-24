@@ -10,10 +10,10 @@ import {
 
 const router = express.Router();
 
-router.get("/", getEmployers);
-router.get("/:employerId", getEmployer);
-router.post("/create", createEmployer);
-router.delete("/:employerId", deleteEmployer);
-router.put("/:employerId", updateEmployer);
+router.get("/", requireAuth(), getEmployers);
+router.get("/:employerId", requireAuth(), getEmployer);
+router.post("/create", requireAuth(), createEmployer);
+router.delete("/:employerId", requireAuth(), deleteEmployer);
+router.put("/:employerId", requireAuth(), updateEmployer);
 
 export default router;
