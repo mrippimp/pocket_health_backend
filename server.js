@@ -8,6 +8,7 @@ import userRoutes from "./routes/user.routes.js";
 import domainRoutes from "./routes/domain.routes.js";
 import featuredVideoRoutes from "./routes/featuredVideo.routes.js";
 import employerRoutes from "./routes/employer.routes.js";
+import imageRoutes from "./routes/image.routes.js";
 
 // Config
 import { connectDB } from "./config/mongoDB.js";
@@ -24,6 +25,7 @@ const allowedOrigins = [
   "https://buenavista.pocketlabs.ph",
   "https://guinayangan.pocketlabs.ph",
   "https://dpwhcoop.pocketlabs.ph",
+  "https://pnp.pocketlabs.ph",
 ];
 
 // CORS configuration
@@ -47,6 +49,7 @@ app.use("/api/user", userRoutes);
 app.use("/api/domain", domainRoutes);
 app.use("/api/featured-video", featuredVideoRoutes);
 app.use("/api/employer", employerRoutes);
+app.use("/api/image", imageRoutes);
 
 app.listen(PORT, () => {
   connectDB();
