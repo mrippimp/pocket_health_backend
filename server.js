@@ -28,6 +28,7 @@ const allowedOrigins = [
   "https://pnp.pocketlabs.ph",
   "https://nosu.pocketlabs.ph",
   "https://nosuffa.pocketlabs.ph",
+  "https://guagua.pocketlabs.ph",
 ];
 
 // CORS configuration
