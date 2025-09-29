@@ -67,10 +67,6 @@ export const getMembers = async (req, res) => {
     const members = await User.find({ employer: employerId }).populate(
       "employer"
     );
-    if (members.length === 0)
-      return res
-        .status(200)
-        .json({ message: "No members found for this employer." });
 
     res.status(200).json({ members });
   } catch (error) {
