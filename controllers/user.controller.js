@@ -64,7 +64,9 @@ export const getMembers = async (req, res) => {
     if (!employerId)
       return res.status(400).json({ error: "Invalid Employer!" });
 
-    const members = await User.find({ employer: employerId });
+    const members = await User.find({ employer: employerId }).populate(
+      "employer"
+    );
     if (members.length === 0)
       return res
         .status(200)
