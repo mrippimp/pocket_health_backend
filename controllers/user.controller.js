@@ -1,13 +1,14 @@
 import fs from "fs";
 import path from "path";
 import util from "util";
+import mongoose from "mongoose";
 import User from "../models/user.model.js";
 import Address from "../models/address.model.js";
+import Employer from "../models/employer.model.js";
 import EmployerAddress from "../models/employerAddress.model.js";
 import DependentBeneficiary from "../models/dependentBeneficiary.model.js";
 import ESignature from "../models/eSignature.model.js";
 import Policy from "../models/policy.model.js";
-import mongoose from "mongoose";
 
 const rename = util.promisify(fs.rename);
 
@@ -50,6 +51,28 @@ export const getUsers = async (req, res) => {
     res.status(200).json({ users });
   } catch (error) {
     console.error("Error in Getting Users:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
+export const getMembers = async (req, res) => {
+  try {
+    const { employer } = req.query;
+
+    const employerId = await Employer.findOne({ name: employer }).select("_id");
+    if (!employerId)
+      return res.status(400).json({ error: "Invalid Employer!" });
+
+    const members = await User.find({ employer: employerId });
+    if (members.length === 0)
+      return res
+        .status(200)
+        .json({ message: "No members found for this employer." });
+
+    res.status(200).json({ members });
+  } catch (error) {
+    console.error("Error in Getting Members:", error.message);
 
     res.status(500).json({ error: "Internal Server Error!" });
   }

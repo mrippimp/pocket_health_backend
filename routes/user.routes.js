@@ -6,6 +6,7 @@ import {
   getUser,
   deleteUser,
   updateUser,
+  getMembers,
 } from "../controllers/user.controller.js";
 import { requireAuth } from "@clerk/express";
 import eSignatureUpload from "../middlewares/eSignatureUpload.js";
@@ -16,6 +17,7 @@ const router = express.Router();
 // router.use(extractBearerToken);
 
 router.get("/", requireAuth(), getUsers);
+router.get("/members", getMembers);
 router.get("/:userId", requireAuth(), getUser);
 router.post("/isKYCVerified", requireAuth(), isKYCVerified);
 router.post("/create", requireAuth(), eSignatureUpload, createUser);
