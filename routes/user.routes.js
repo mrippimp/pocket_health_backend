@@ -17,7 +17,7 @@ const router = express.Router();
 // router.use(extractBearerToken);
 
 router.get("/", requireAuth(), getUsers);
-router.get("/members", getMembers);
+router.get("/members", requireAuth(), getMembers);
 router.get("/:userId", requireAuth(), getUser);
 router.post("/isKYCVerified", requireAuth(), isKYCVerified);
 router.post("/create", requireAuth(), eSignatureUpload, createUser);
