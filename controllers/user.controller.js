@@ -325,6 +325,13 @@ export const updateUser = async (req, res) => {
     if (isEmailExists)
       return res.status(400).json({ error: "Email already exists!" });
 
+    const isGovernmentIDExists = await User.findOne({
+      governmentID,
+      _id: { $ne: userId },
+    });
+    if (isGovernmentIDExists)
+      return res.status(400).json({ error: "Government ID already exists!" });
+
     const tempESignaturePath = req.file
       ? req.file.path
       : existingUser.eSignature.eSignaturePath;
