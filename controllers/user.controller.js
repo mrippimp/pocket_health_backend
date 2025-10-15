@@ -472,32 +472,71 @@ export const updateUser = async (req, res) => {
     }
 
     // Handle policy number update
-    let newPolicyData = null;
-    if (!existingUser.policy) {
-      const newPolicy = new Policy(policy);
-      newPolicyData = await newPolicy.save();
+    let newPolicyData;
+    if (policy) {
+      const isPolicyNumberExists = await Policy.findOne({
+        number: policy,
+        _id: { $ne: existingUser.policy },
+      });
+      if (isPolicyNumberExists)
+        return res.status(400).json({ error: "Policy Number already exists!" });
+
+      if (!existingUser.policy) {
+        const newPolicy = new Policy({ number: policy });
+
+        newPolicyData = await newPolicy.save();
+      } else {
+        newPolicyData = await Policy.findByIdAndUpdate(
+          existingUser.policy._id,
+          {
+            number: policy,
+          },
+          {
+            new: true,
+          }
+        );
+      }
     } else {
-      newPolicyData = await Policy.findByIdAndUpdate(
-        existingUser.policy._id,
-        {
-          number: policy,
-        },
-        {
-          new: true,
-        }
-      );
+      newPolicyData = existingUser.policy;
     }
 
     // If the id is not moongoose object ID format
-    if (!mongoose.Types.ObjectId.isValid(newPolicyData._id))
-      return res.status(400).json({ error: "Invalid ID format!" });
+    // if (!mongoose.Types.ObjectId.isValid(newPolicyData._id))
+    //   return res.status(400).json({ error: "Invalid ID format!" });
 
-    const isPolicyNumberExists = await User.findOne({
-      policy: newPolicyData._id,
-      _id: { $ne: userId },
-    });
-    if (isPolicyNumberExists)
-      return res.status(400).json({ error: "Policy Number already exists!" });
+    // const isPolicyNumberExists = await User.findOne({
+    //   policy: newPolicyData._id,
+    //   _id: { $ne: userId },
+    // });
+    // if (isPolicyNumberExists)
+    //   return res.status(400).json({ error: "Policy Number already exists!" });
+
+    // let newPolicyData = null;
+    // if (!existingUser.policy) {
+    //   const newPolicy = new Policy(policy);
+    //   newPolicyData = await newPolicy.save();
+    // } else {
+    //   newPolicyData = await Policy.findByIdAndUpdate(
+    //     existingUser.policy._id,
+    //     {
+    //       number: policy,
+    //     },
+    //     {
+    //       new: true,
+    //     }
+    //   );
+    // }
+
+    // If the id is not moongoose object ID format
+    // if (!mongoose.Types.ObjectId.isValid(newPolicyData._id))
+    //   return res.status(400).json({ error: "Invalid ID format!" });
+
+    // const isPolicyNumberExists = await User.findOne({
+    //   policy: newPolicyData._id,
+    //   _id: { $ne: userId },
+    // });
+    // if (isPolicyNumberExists)
+    //   return res.status(400).json({ error: "Policy Number already exists!" });
 
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
@@ -527,7 +566,7 @@ export const updateUser = async (req, res) => {
           ? newBeneficiary2Data._id
           : null,
         eSignature: newESignatureData._id,
-        policy: newPolicyData ? newPolicyData._id : existingUser.policy,
+        policy: newPolicyData,
       },
       { new: true }
     );

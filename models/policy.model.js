@@ -5,7 +5,7 @@ const policySchema = new mongoose.Schema(
     number: {
       type: String,
       unique: true,
-      sparse: true, // allows multiple documents with null/undefined
+      sparse: true, // only enforce uniqueness for non-null values
       trim: true,
     },
   },
