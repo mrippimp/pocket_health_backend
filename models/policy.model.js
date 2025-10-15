@@ -5,7 +5,8 @@ const policySchema = new mongoose.Schema(
     number: {
       type: String,
       unique: true,
-      default: "",
+      sparse: true, // only enforce uniqueness for non-null values
+      trim: true,
     },
   },
   { timestamps: true }
