@@ -29,6 +29,7 @@ const allowedOrigins = [
   "https://nosu.pocketlabs.ph",
   "https://nosuffa.pocketlabs.ph",
   "https://guagua.pocketlabs.ph",
+  "https://pockethealth.pocketlabs.ph",
 ];
 
 // CORS configuration
