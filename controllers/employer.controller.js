@@ -35,9 +35,9 @@ export const getEmployer = async (req, res) => {
 
 export const createEmployer = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, userLimit } = req.body;
 
-    if (!name)
+    if (!name || !userLimit)
       return res
         .status(400)
         .json({ error: "Please provide the required fields!" });
@@ -46,7 +46,7 @@ export const createEmployer = async (req, res) => {
     if (isEmployerExists)
       return res.status(400).json({ error: "Employer already exists!" });
 
-    const newEmployer = new Employer({ name });
+    const newEmployer = new Employer({ name, userLimit });
 
     await newEmployer.save();
 
@@ -61,13 +61,13 @@ export const createEmployer = async (req, res) => {
 export const updateEmployer = async (req, res) => {
   try {
     const { employerId } = req.params;
-    const { name } = req.body;
+    const { name, userLimit } = req.body;
 
     // If the id is not moongoose object ID format
     if (!mongoose.Types.ObjectId.isValid(employerId))
       return res.status(400).json({ error: "Invalid Employer ID format!" });
 
-    if (!name)
+    if (!name || !userLimit)
       return res
         .status(400)
         .json({ error: "Please provide the required fields!" });
@@ -83,6 +83,7 @@ export const updateEmployer = async (req, res) => {
       employerId,
       {
         name,
+        userLimit,
       },
       { new: true }
     );
