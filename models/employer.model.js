@@ -7,6 +7,10 @@ const employerSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    userLimit: {
+      type: Number,
+      required: true,
+    },
   },
   { timestamps: true }
 );

@@ -311,6 +311,18 @@ export const updateUser = async (req, res) => {
         .json({ error: "Please fill in all required fields!" });
     }
 
+    const employerData = await Employer.findById(employer);
+    if (!employerData)
+      return res.status(404).json({ error: "Employer not found!" });
+
+    const currentCount = await User.countDocuments({ employer });
+
+    if (currentCount >= employerData.userLimit) {
+      return res.status(400).json({
+        error: `User limit reached for employer: ${employerData.name}. Please contact the system administrator.`,
+      });
+    }
+
     const existingUser = await User.findById(userId)
       .populate("presentAddress")
       .populate("permanentAddress")
