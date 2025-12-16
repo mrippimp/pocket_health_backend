@@ -5,13 +5,19 @@ const userSchema = new mongoose.Schema(
     firstName: {
       type: String,
       required: true,
+      uppercase: true,
+      trim: true,
     },
     middleName: {
       type: String,
+      uppercase: true,
+      trim: true,
     },
     lastName: {
       type: String,
       required: true,
+      uppercase: true,
+      trim: true,
     },
     dateOfBirth: {
       type: Date,
