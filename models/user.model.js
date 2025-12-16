@@ -1,17 +1,25 @@
 import mongoose, { mongo } from "mongoose";
 
+const toUpper = (v) => (typeof v === "string" ? v.toUpperCase() : v);
+
 const userSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
       required: true,
+      trim: true,
+      set: toUpper,
     },
     middleName: {
       type: String,
+      trim: true,
+      set: toUpper,
     },
     lastName: {
       type: String,
       required: true,
+      trim: true,
+      set: toUpper,
     },
     dateOfBirth: {
       type: Date,
