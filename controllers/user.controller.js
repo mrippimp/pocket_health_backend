@@ -312,16 +312,38 @@ export const updateUser = async (req, res) => {
     }
 
     const employerData = await Employer.findById(employer);
-    if (!employerData)
+    if (!employerData) {
       return res.status(404).json({ error: "Employer not found!" });
+    }
 
-    const currentCount = await User.countDocuments({ employer });
+    const currentCount = await User.countDocuments({
+      employer,
+      _id: { $ne: userId },
+    });
 
     if (currentCount >= employerData.userLimit) {
       return res.status(400).json({
         error: `User limit reached for employer: ${employerData.name}. Please contact the system administrator.`,
       });
     }
+    // const employerData = await Employer.findById(employer);
+    // if (!employerData)
+    //   return res.status(404).json({ error: "Employer not found!" });
+
+    // const currentUser = await User.findById(userId);
+
+    // if (currentUser.employer.toString() !== employerData._id.toString()) {
+    //   const currentCount = await User.countDocuments({
+    //     employer,
+    //     id: { $ne: userId },
+    //   });
+
+    //   if (currentCount >= employerData.userLimit) {
+    //     return res.status(400).json({
+    //       error: `User limit reached for employer: ${employerData.name}. Please contact the system administrator.`,
+    //     });
+    //   }
+    // }
 
     const existingUser = await User.findById(userId)
       .populate("presentAddress")
