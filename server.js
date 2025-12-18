@@ -30,6 +30,8 @@ const allowedOrigins = [
   "https://nosuffa.pocketlabs.ph",
   "https://guagua.pocketlabs.ph",
   "https://antipolo.pocketlabs.ph",
+  "https://pasig.pocketlabs.ph",
+  "https://malabon.pocketlabs.ph",
   "https://pockethealth.pocketlabs.ph",
 ];
 
