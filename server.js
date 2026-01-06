@@ -32,6 +32,7 @@ const allowedOrigins = [
   "https://antipolo.pocketlabs.ph",
   "https://pasig.pocketlabs.ph",
   "https://malabon.pocketlabs.ph",
+  "https://dict.pocketlabs.ph",
   "https://pockethealth.pocketlabs.ph",
 ];
 
