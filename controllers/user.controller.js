@@ -39,7 +39,9 @@ export const isKYCVerified = async (req, res) => {
 export const getUsers = async (req, res) => {
   try {
     const users = await User.find()
-      .select("firstName lastName dateOfBirth email contactNumber employer")
+      .select(
+        "firstName middleName lastName dateOfBirth email contactNumber employer",
+      )
       .populate("employer", "name")
       .lean();
 
