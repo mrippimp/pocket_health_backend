@@ -39,14 +39,9 @@ export const isKYCVerified = async (req, res) => {
 export const getUsers = async (req, res) => {
   try {
     const users = await User.find()
-      .populate("presentAddress")
-      .populate("permanentAddress")
-      .populate("employer")
-      .populate("employerAddress")
-      .populate("dependentBeneficiary1")
-      .populate("dependentBeneficiary2")
-      .populate("eSignature")
-      .populate("policy");
+      .select("firstName lastName dateOfBirth email contactNumber employer")
+      .populate("employer", "name")
+      .lean();
 
     res.status(200).json({ users });
   } catch (error) {
@@ -65,7 +60,7 @@ export const getMembers = async (req, res) => {
       return res.status(400).json({ error: "Invalid Employer!" });
 
     const members = await User.find({ employer: employerId }).populate(
-      "employer"
+      "employer",
     );
 
     res.status(200).json({ members });
@@ -378,7 +373,7 @@ export const updateUser = async (req, res) => {
         newPresentAddressData = await Address.findByIdAndUpdate(
           existingUser.presentAddress._id,
           presentAddress,
-          { new: true }
+          { new: true },
         );
       } else {
         const newPresentAddress = new Address(presentAddress);
@@ -390,7 +385,7 @@ export const updateUser = async (req, res) => {
         newPermanentAddressData = await Address.findByIdAndUpdate(
           existingUser.permanentAddress._id,
           permanentAddress,
-          { new: true }
+          { new: true },
         );
       } else {
         const newPermanentAddress = new Address(permanentAddress);
@@ -404,7 +399,7 @@ export const updateUser = async (req, res) => {
         newPresentAddressData = await Address.findByIdAndUpdate(
           existingUser.presentAddress._id,
           presentAddress,
-          { new: true }
+          { new: true },
         );
       } else {
         const newPresentAddress = new Address(presentAddress);
@@ -416,7 +411,7 @@ export const updateUser = async (req, res) => {
         newPermanentAddressData = await Address.findByIdAndUpdate(
           existingUser.permanentAddress._id,
           permanentAddress,
-          { new: true }
+          { new: true },
         );
       } else {
         const newPermanentAddress = new Address(permanentAddress);
@@ -439,7 +434,7 @@ export const updateUser = async (req, res) => {
         newEmployerAddressData = await EmployerAddress.findByIdAndUpdate(
           existingUser.employerAddress._id,
           employerAddress,
-          { new: true }
+          { new: true },
         );
       } else {
         const newEmployerAddress = new EmployerAddress(employerAddress);
@@ -460,7 +455,7 @@ export const updateUser = async (req, res) => {
         newBeneficiary1Data = await DependentBeneficiary.findByIdAndUpdate(
           existingUser.dependentBeneficiary1._id,
           dependentBeneficiary1,
-          { new: true }
+          { new: true },
         );
       } else {
         const newBeneficiary1 = new DependentBeneficiary(dependentBeneficiary1);
@@ -478,7 +473,7 @@ export const updateUser = async (req, res) => {
         newBeneficiary2Data = await DependentBeneficiary.findByIdAndUpdate(
           existingUser.dependentBeneficiary2._id,
           dependentBeneficiary2,
-          { new: true }
+          { new: true },
         );
       } else {
         const newBeneficiary2 = new DependentBeneficiary(dependentBeneficiary2);
@@ -527,7 +522,7 @@ export const updateUser = async (req, res) => {
           },
           {
             new: true,
-          }
+          },
         );
       }
     } else {
@@ -602,7 +597,7 @@ export const updateUser = async (req, res) => {
         eSignature: newESignatureData._id,
         policy: newPolicyData,
       },
-      { new: true }
+      { new: true },
     );
 
     res.status(200).json(updatedUser);
@@ -650,19 +645,19 @@ export const deleteUser = async (req, res) => {
 
     if (user.employerAddress) {
       deletePromises.push(
-        EmployerAddress.findByIdAndDelete(user.employerAddress._id)
+        EmployerAddress.findByIdAndDelete(user.employerAddress._id),
       );
     }
 
     if (user.dependentBeneficiary1) {
       deletePromises.push(
-        DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary1._id)
+        DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary1._id),
       );
     }
 
     if (user.dependentBeneficiary2) {
       deletePromises.push(
-        DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary2._id)
+        DependentBeneficiary.findByIdAndDelete(user.dependentBeneficiary2._id),
       );
     }
 
