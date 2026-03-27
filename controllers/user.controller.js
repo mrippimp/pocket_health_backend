@@ -73,6 +73,43 @@ export const getMembers = async (req, res) => {
   }
 };
 
+export const getMembersCount = async (req, res) => {
+  try {
+    const membersCount = await User.aggregate([
+      {
+        $lookup: {
+          from: "employers",
+          localField: "employer",
+          foreignField: "_id",
+          as: "membersData",
+        },
+      },
+      {
+        $unwind: "$membersData",
+      },
+      {
+        $group: {
+          _id: "$membersData",
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          name: "$_id.name",
+          count: 1,
+        },
+      },
+    ]);
+
+    res.status(200).json(membersCount);
+  } catch (error) {
+    console.error("Error in Getting Members Count:", error.message);
+
+    res.status(500).json({ error: "Internal Server Error!" });
+  }
+};
+
 export const getUser = async (req, res) => {
   try {
     const { userId } = req.params;
